@@ -19,7 +19,7 @@ The code here is for learning and practice.
 | Phase | Content | Status |
 |---|---|---|
 | Phase 0 | Environment, benchmark scripts, correctness tests | ✅ Done |
-| Phase 1 | Dense attention: PyTorch naive, SDPA, three-kernel Triton version | ✅ Done |
+| Phase 1 | Dense attention: PyTorch naive, SDPA, Triton Dense (three-kernel version) | ✅ Done |
 | Phase 2 | FlashAttention-style fused kernel (Triton, forward) | 🔄 In progress |
 | Phase 3 | Block-sparse attention | Planned |
 | Phase 4 | Nsight Systems / Compute profiling | Planned |

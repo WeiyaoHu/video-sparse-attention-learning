@@ -19,7 +19,7 @@
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | Phase 0 | 环境、benchmark 脚本、正确性测试 | ✅ 完成 |
-| Phase 1 | Dense Attention：PyTorch naive、SDPA、Triton 三 kernel 版本 | ✅ 完成 |
+| Phase 1 | Dense Attention：PyTorch naive、SDPA、Triton Dense（三 kernel 版本） | ✅ 完成 |
 | Phase 2 | FlashAttention 式融合 kernel（Triton，前向） | 🔄 进行中 |
 | Phase 3 | Block-Sparse Attention | 计划中 |
 | Phase 4 | Nsight Systems / Compute profiling | 计划中 |
