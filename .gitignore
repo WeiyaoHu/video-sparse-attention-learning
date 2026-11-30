@@ -48,3 +48,8 @@ outputs/
 # Local-only detailed READMEs (kept on disk, not uploaded)
 README_full.md
 README_full_EN.md
+
+# Local-only docs
+docs/roadmap*.md
+docs/environment.md
+docs/technical_report/
