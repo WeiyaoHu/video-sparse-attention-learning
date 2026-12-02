@@ -54,6 +54,7 @@ docs/roadmap*.md
 docs/environment.md
 docs/technical_report/
 
-# FlashAttention work in progress (kept locally, not published yet)
-kernels/flash/
+# FlashAttention work in progress (kept locally, not published yet; only the empty folder is shown)
+kernels/flash/*
+!kernels/flash/.gitkeep
 docs/notes/flash_numpy_walkthrough.py

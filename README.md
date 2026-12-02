@@ -42,6 +42,7 @@ Measured on an RTX 4060 (H = 8, D = 64, FP16). My Triton dense attention is 1.3â
 
 ```text
 kernels/dense/     Dense attention: PyTorch reference, three-kernel Triton version
+kernels/flash/     FlashAttention-style fused kernel (in progress)
 benchmarks/        Benchmark scripts (sequence-length sweep)
 tests/             Correctness tests (compared against a float64 reference)
 results/           Benchmark data and figures

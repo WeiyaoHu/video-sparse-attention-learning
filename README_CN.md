@@ -42,6 +42,7 @@ PyTorch naive 版本和我写的两个 Triton 版本（dense v0 用 safe softmax
 
 ```text
 kernels/dense/     Dense attention：PyTorch 参考实现、Triton 三 kernel 版本
+kernels/flash/     FlashAttention 式融合 kernel（进行中）
 benchmarks/        测速脚本（不同 sequence length）
 tests/             正确性测试（与 float64 参考结果对比）
 results/           测速数据和图表
