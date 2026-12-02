@@ -29,8 +29,6 @@
 
 ```text
 kernels/dense/     Dense attention：PyTorch 参考实现、Triton 三 kernel 版本
-kernels/flash/     FlashAttention 式融合 kernel（Triton）
-docs/notes/        学习笔记，例如 flash kernel 的 NumPy 逐行对照版
 benchmarks/        测速脚本（不同 sequence length）
 tests/             正确性测试（与 float64 参考结果对比）
 results/           测速数据和图表
@@ -42,7 +40,6 @@ results/           测速数据和图表
 pytest tests/test_correctness.py
 python -m benchmarks.sweep_seq_len
 python -m benchmarks.plot_seq_len
-python docs/notes/flash_numpy_walkthrough.py   # 不需要 GPU
 ```
 
 开发环境：NVIDIA RTX 4060（8 GB）· WSL2 · PyTorch · Triton

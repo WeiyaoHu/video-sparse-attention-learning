@@ -29,8 +29,6 @@ The code here is for learning and practice.
 
 ```text
 kernels/dense/     Dense attention: PyTorch reference, three-kernel Triton version
-kernels/flash/     FlashAttention-style fused kernel (Triton)
-docs/notes/        Study notes, e.g. a line-by-line NumPy version of the flash kernel
 benchmarks/        Benchmark scripts (sequence-length sweep)
 tests/             Correctness tests (compared against a float64 reference)
 results/           Benchmark data and figures
@@ -42,7 +40,6 @@ results/           Benchmark data and figures
 pytest tests/test_correctness.py
 python -m benchmarks.sweep_seq_len
 python -m benchmarks.plot_seq_len
-python docs/notes/flash_numpy_walkthrough.py   # no GPU needed
 ```
 
 Environment: NVIDIA RTX 4060 (8 GB) · WSL2 · PyTorch · Triton
