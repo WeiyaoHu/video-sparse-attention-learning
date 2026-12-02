@@ -25,6 +25,19 @@ The code here is for learning and practice.
 | Phase 4 | Nsight Systems / Compute profiling | Planned |
 | Later | Study and try to reproduce video sparse attention methods | Long-term |
 
+## Phase 1 Results
+
+![Attention: PyTorch ops vs. my Triton kernels](docs/images/attention_3versions.png)
+
+The PyTorch naive version and my two Triton versions (dense v0 with safe softmax, dense v1 with online softmax) compute the same attention; they differ in how many kernels they launch and how many times the N × N score matrix goes through GPU memory.
+
+<p align="center">
+  <img src="results/figures/latency_vs_seq_len.png" width="49%">
+  <img src="results/figures/memory_vs_seq_len.png" width="49%">
+</p>
+
+Measured on an RTX 4060 (H = 8, D = 64, FP16). My Triton dense attention is 1.3–1.9× faster than naive PyTorch, but it still stores the N × N matrices, so its extra memory grows as O(N²) and beyond N = 8K it no longer fits in the 8 GB of GPU memory. PyTorch SDPA uses a fused kernel and keeps scaling, which is what motivates the FlashAttention-style kernel in Phase 2.
+
 ## Repository Contents
 
 ```text
