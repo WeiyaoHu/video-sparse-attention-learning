@@ -34,12 +34,4 @@ tests/             Correctness tests (compared against a float64 reference)
 results/           Benchmark data and figures
 ```
 
-## Running
-
-```bash
-pytest tests/test_correctness.py
-python -m benchmarks.sweep_seq_len
-python -m benchmarks.plot_seq_len
-```
-
 Environment: NVIDIA RTX 4060 (8 GB) · WSL2 · PyTorch · Triton

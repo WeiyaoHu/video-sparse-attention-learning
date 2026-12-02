@@ -34,12 +34,4 @@ tests/             正确性测试（与 float64 参考结果对比）
 results/           测速数据和图表
 ```
 
-## 运行
-
-```bash
-pytest tests/test_correctness.py
-python -m benchmarks.sweep_seq_len
-python -m benchmarks.plot_seq_len
-```
-
 开发环境：NVIDIA RTX 4060（8 GB）· WSL2 · PyTorch · Triton
