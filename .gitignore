@@ -56,3 +56,6 @@ docs/technical_report/
 
 # FlashAttention NumPy walkthrough (kept locally, not published yet)
 docs/notes/flash_numpy_walkthrough.py
+
+# Extra (H, D) sweep figures: kept locally, README only shows H=8, D=64
+results/figures/*_H*_D*.png
