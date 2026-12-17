@@ -53,6 +53,19 @@ def _percentile(sorted_vals, p: float) -> float:
     return sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (pos - lo)
 
 
+def _raise_gpu_clocks(device: torch.device, seconds: float = 0.5) -> None:
+    """Keep the GPU busy so it leaves its idle clocks.
+
+    It idles at ~210 MHz (RTX 4060), e.g. during JIT compilation, and sub-millisecond
+    kernels are too short to bring the clocks back up: they then measure ~10x too slow.
+    """
+    x = torch.randn(2048, 2048, device=device)
+    t0 = time.perf_counter()
+    while time.perf_counter() - t0 < seconds:
+        x @ x
+        _sync(device)
+
+
 @torch.inference_mode()
 def benchmark(fn, *args, device, warmup: int = 5, iters: int = 20, slow_threshold_s: float = 2.0, **kwargs):
     """Time fn and return latency stats and peak memory.
@@ -65,12 +78,17 @@ def benchmark(fn, *args, device, warmup: int = 5, iters: int = 20, slow_threshol
     try:
         if is_cuda:
             torch.cuda.empty_cache()
-            torch.cuda.reset_peak_memory_stats(device)
-            base_mem = torch.cuda.memory_allocated(device)
 
-        # First call includes JIT compilation
+        # First call includes JIT compilation and, for autotuned kernels, config search
         fn(*args, **kwargs)
         _sync(device)
+        if is_cuda:
+            _raise_gpu_clocks(device)
+            torch.cuda.empty_cache()
+            # Start counting here, so the peak excludes one-off allocations: the autotuner's
+            # 256 MB L2-flush buffer and the cuBLAS workspace used by _raise_gpu_clocks
+            torch.cuda.reset_peak_memory_stats(device)
+            base_mem = torch.cuda.memory_allocated(device)
 
         t0 = time.perf_counter()
         fn(*args, **kwargs)

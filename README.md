@@ -22,7 +22,7 @@ The code here is for learning and practice.
 | Phase 1 | Dense attention: PyTorch naive, SDPA, Triton Dense (three-kernel version) | ✅ Done |
 | Phase 2 | FlashAttention-style fused kernel (forward, five versions) | ✅ Done |
 | Phase 3 | Block-sparse attention | Planned |
-| Phase 4 | Nsight Systems / Compute profiling | Partly done (Nsight Compute) |
+| Phase 4 | Nsight Systems / Compute profiling | Partly done (Nsight Compute, Nsight Systems) |
 | Later | Study and try to reproduce video sparse attention methods | Long-term |
 
 ## Results
@@ -62,4 +62,4 @@ tests/             Correctness tests (compared against a float64 reference)
 results/           Benchmark data and figures
 ```
 
-Environment: NVIDIA RTX 4060 (8 GB) · WSL2 · PyTorch · Triton
+Environment: NVIDIA RTX 4060 (8 GB) · WSL2 · PyTorch · Triton · CUDA 12.4 · Nsight Compute / Systems

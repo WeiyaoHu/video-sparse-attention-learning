@@ -22,7 +22,7 @@
 | Phase 1 | Dense Attention：PyTorch naive、SDPA、Triton Dense（三 kernel 版本） | ✅ 完成 |
 | Phase 2 | FlashAttention 式融合 kernel（前向，五个版本） | ✅ 完成 |
 | Phase 3 | Block-Sparse Attention | 计划中 |
-| Phase 4 | Nsight Systems / Compute profiling | 部分完成（Nsight Compute） |
+| Phase 4 | Nsight Systems / Compute profiling | 部分完成（Nsight Compute、Nsight Systems） |
 | 之后 | 学习并尝试复现视频稀疏注意力方法 | 长期 |
 
 ## 结果
@@ -63,4 +63,4 @@ tests/             正确性测试（与 float64 参考结果对比）
 results/           测速数据和图表
 ```
 
-开发环境：NVIDIA RTX 4060（8 GB）· WSL2 · PyTorch · Triton
+开发环境：NVIDIA RTX 4060（8 GB）· WSL2 · PyTorch · Triton · CUDA 12.4 · Nsight Compute / Systems

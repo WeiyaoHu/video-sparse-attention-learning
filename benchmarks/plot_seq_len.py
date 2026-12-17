@@ -20,19 +20,34 @@ import matplotlib.pyplot as plt
 # Plotting needs no torch, so do not import benchmark_utils
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-# Fixed colours so a kernel looks the same in every figure
-COLORS = {
-    "naive": "tab:gray",
-    "sdpa": "tab:blue",
-    "triton_dense": "tab:orange",
-    "triton_flash": "tab:green",
-    "flash_attention_v1": "tab:red",
+# Legend order (baselines, then the FlashAttention versions in order), short labels, and fixed
+# styles so a kernel looks the same in every figure. A fast mode shares its version's colour
+# with a dashed line. Unknown kernels go last with matplotlib's default colours.
+STYLES = {
+    # kernel: (label, colour, linestyle)
+    "naive": ("naive (PyTorch)", "tab:gray", ":"),
+    "triton_dense": ("Triton dense", "tab:orange", "-"),
+    "sdpa": ("SDPA", "tab:blue", "-"),
+    "triton_flash": ("triton_flash", "tab:green", "-"),
+    "flash_attention_v1": ("v1", "tab:olive", "-"),
+    "flash_attention_v2": ("v2", "tab:purple", "-"),
+    "flash_attention_v3": ("v3", "tab:brown", "-"),
+    "flash_attention_v3_fast": ("v3 fast", "tab:brown", "--"),
+    "flash_attention_v4": ("v4 (CUDA)", "tab:red", "-"),
+    "flash_attention_v4_fast": ("v4 fast (CUDA)", "tab:red", "--"),
 }
+# Curves that lie on top of others (memory: the flash versions all match) are drawn above them
+FRONT = {"naive", "flash_attention_v3_fast", "flash_attention_v4", "flash_attention_v4_fast"}
+LEGEND_COLS = 5
 
-# Autotuned kernels: the first call per config includes the autotuner's
-# ~256 MB L2-flush buffer, so their peak-memory numbers are not the kernel's own.
-# flash_attention_v1 runs the same kernel as triton_flash (same memory use).
-MEM_SKIP = {"flash_attention_v1"}
+
+def legend_row_major(ax, ncol):
+    """matplotlib fills legend columns first; reorder so the entries read left to right."""
+    handles, labels = ax.get_legend_handles_labels()
+    rows = -(-len(handles) // ncol)
+    order = [r * ncol + c for c in range(ncol) for r in range(rows) if r * ncol + c < len(handles)]
+    ax.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper center",
+              bbox_to_anchor=(0.5, -0.14), ncol=ncol, fontsize=7, handlelength=2.5)
 
 
 def main():
@@ -40,8 +55,7 @@ def main():
     p.add_argument("--csv", default=str(REPO_ROOT / "results" / "csv" / "dense_attention.csv"))
     p.add_argument("--H", type=int, default=8)
     p.add_argument("--D", type=int, default=64)
-    # flash_attention_v1 is left out for now; pass --exclude with no names to include it
-    p.add_argument("--exclude", nargs="*", default=["flash_attention_v1"],
+    p.add_argument("--exclude", nargs="*", default=[],
                    help="kernels to leave out of the figures")
     args = p.parse_args()
 
@@ -54,7 +68,8 @@ def main():
     if not latest:
         raise SystemExit("No matching rows in the CSV; run python -m benchmarks.sweep_seq_len first")
 
-    kernels = sorted({k for k, _ in latest} - set(args.exclude))
+    found = {k for k, _ in latest} - set(args.exclude)
+    kernels = [k for k in STYLES if k in found] + sorted(found - set(STYLES))
     gpu = next(iter(latest.values())).get("gpu", "")
     dtype = next(iter(latest.values())).get("dtype", "")
     out_dir = REPO_ROOT / "results" / "figures"
@@ -65,24 +80,24 @@ def main():
         ("median_ms", "Median latency (ms)", "latency_vs_seq_len.png"),
         ("extra_mem_mb", "Peak extra memory (MB)", "memory_vs_seq_len.png"),
     ]:
-        fig, ax = plt.subplots(figsize=(6, 4))
+        fig, ax = plt.subplots(figsize=(6, 4.4))
         for kern in kernels:
-            if col == "extra_mem_mb" and kern in MEM_SKIP:
-                continue
             pts = sorted((n, float(r[col])) for (kk, n), r in latest.items() if kk == kern and r.get(col))
             if pts:
-                # naive and triton_dense store the same N x N matrices, so their memory
-                # curves coincide; dash naive so both stay visible
-                ax.plot(*zip(*pts), marker="o", label=kern, color=COLORS.get(kern),
-                        linestyle="--" if kern == "naive" else "-",
-                        zorder=3 if kern == "naive" else 2)
+                label, color, ls = STYLES.get(kern, (kern, None, "-"))
+                ax.plot(*zip(*pts), marker="o", markersize=3.5, linewidth=1.4, label=label,
+                        color=color, linestyle=ls, zorder=3 if kern in FRONT else 2)
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
         ax.set_xlabel("Sequence length N")
         ax.set_ylabel(ylabel)
         ax.set_title(f"H={args.H}, D={args.D}, {dtype}, {gpu}", fontsize=9)
         ax.grid(True, which="both", alpha=0.3)
-        ax.legend()
+        if col == "extra_mem_mb":
+            ax.text(0.02, 0.98, "Overlapping curves: naive = Triton dense (N x N matrices);\n"
+                    "SDPA = triton_flash = v1-v4 (output only)", transform=ax.transAxes,
+                    va="top", fontsize=7, color="0.3")
+        legend_row_major(ax, LEGEND_COLS)
         fig.tight_layout()
         out = out_dir / fname.replace(".png", f"{suffix}.png")
         fig.savefig(out, dpi=160)
