@@ -47,8 +47,12 @@ My Triton dense attention is 1.3–1.9× faster than naive PyTorch, but it still
 Measured on an RTX 4060 (H = 8, D = 64, FP16):
 
 - **Memory:** extra memory grows only as O(N), the same as SDPA (32 MB at N = 32K, versus 2 GB for Triton dense at N = 8K), so it runs all the way to N = 32K.
-- **Speed:** about 3.5× faster than Triton dense at N = 8K, and only 1–12% slower than PyTorch SDPA for N ≥ 2048.
-- **Open issue:** at D = 128 it is still about 1.5× slower than SDPA; the block sizes are hard-coded and not yet tuned for that case.
+- **Speed:** about 3.5× faster than Triton dense at N = 8K, and only 4–10% slower than PyTorch SDPA for N ≥ 2048.
+- **Open issue (solved in the later versions below):** at D = 128 it is still about 1.5× slower than SDPA; the block sizes are hard-coded and not yet tuned for that case.
+
+**Later versions and diminishing returns.** The figures also show my later versions of this kernel, v1–v4: Triton autotuning, a cheaper inner loop, FP16 accumulation within a tile, and finally a hand-written CUDA kernel tuned with Nsight Compute. The code of these versions and the step-by-step optimization log are not public for now.
+
+At the same precision, the gains kept shrinking: v3's large step came from switching to FP16 accumulation, which costs a little accuracy (RMS error 0.04–0.05%, versus 0.03% for SDPA), and v4, the hand-written CUDA kernel, saves only another 1–8% over v3 for N ≥ 8K. Overall v4 takes 16–30% less time than SDPA for N ≥ 2048. At D = 64 it already reaches about 96–98% of what this GPU's tensor cores can deliver at that precision, so further kernel tuning has little left to gain (a few percent at D = 64 and about 10% at D = 128). Going much faster means doing less work, which is why the next step is algorithm-level optimization, starting with block-sparse attention (Phase 3).
 
 ## Repository Contents
 
