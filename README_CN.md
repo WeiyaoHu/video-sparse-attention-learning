@@ -37,7 +37,7 @@ PyTorch naive 版本和我写的两个 Triton 版本（dense v0 用 safe softmax
 
 ### Phase 2：FlashAttention 式融合 kernel
 
-`triton_flash` 把 QKᵀ、softmax 和 PV 融合进一个 kernel：按块遍历 K/V，边算边维护每行的最大值和累加和（online softmax），N × N 的分数矩阵从头到尾不写回显存。它和其他 kernel 通过同一套正确性测试（FP32 / FP16 / BF16，D = 64 和 128，序列长度不是 block 整数倍的情况，以及 block mask）。我后续又追加了这个 kernel 的后续版本 v1–v4 测试：Triton 自动调参、更省的内层循环、tile 内用 FP16 累加，以及最后用 Nsight Compute 剖析后手写的 CUDA kernel。这些版本的代码和逐步的优化记录暂不公开。
+`triton_flash` 把 QKᵀ、softmax 和 PV 融合进一个 kernel：按块遍历 K/V，边算边维护每行的最大值和累加和（online softmax），N × N 的分数矩阵从头到尾不写回显存。它和其他 kernel 通过同一套正确性测试（FP32 / FP16 / BF16，D = 64 和 128，序列长度不是 block 整数倍的情况，以及 block mask）。之后我在 AI 的帮助下，又写了这个 kernel 的后续版本 v1–v4 并做了测试：Triton 自动调参、更省的内层循环、tile 内用 FP16 累加，以及最后用 Nsight Compute 剖析后手写的 CUDA kernel。这些版本的代码和逐步的优化记录暂不公开。
 
 <p align="center">
   <img src="results/figures/latency_vs_seq_len.png" width="49%">

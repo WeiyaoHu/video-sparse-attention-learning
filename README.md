@@ -37,7 +37,7 @@ My Triton dense attention is 1.3–1.9× faster than naive PyTorch, but it still
 
 ### Phase 2: FlashAttention-style fused kernel
 
-`triton_flash` fuses QKᵀ, softmax and PV into a single kernel. It walks over K/V in tiles and keeps a running max and sum (online softmax), so the N × N score matrix is never written to GPU memory. It passes the same correctness tests as the other kernels (FP32 / FP16 / BF16, D = 64 and 128, sequence lengths that are not a multiple of the block size, and block masks). I later wrote and tested further versions of this kernel, v1–v4: Triton autotuning, a cheaper inner loop, FP16 accumulation within a tile, and finally a hand-written CUDA kernel tuned with Nsight Compute. The code of these versions and the step-by-step optimization log are not public for now.
+`triton_flash` fuses QKᵀ, softmax and PV into a single kernel. It walks over K/V in tiles and keeps a running max and sum (online softmax), so the N × N score matrix is never written to GPU memory. It passes the same correctness tests as the other kernels (FP32 / FP16 / BF16, D = 64 and 128, sequence lengths that are not a multiple of the block size, and block masks). With the help of AI, I later wrote and tested further versions of this kernel, v1–v4: Triton autotuning, a cheaper inner loop, FP16 accumulation within a tile, and finally a hand-written CUDA kernel tuned with Nsight Compute. The code of these versions and the step-by-step optimization log are not public for now.
 
 <p align="center">
   <img src="results/figures/latency_vs_seq_len.png" width="49%">
