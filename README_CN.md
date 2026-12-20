@@ -23,7 +23,7 @@
 | Phase 2 | FlashAttention 式融合 kernel（前向，五个版本） | ✅ 完成 |
 | Phase 3 | Block-Sparse Attention | 计划中 |
 | Phase 4 | Nsight Systems / Compute profiling | 部分完成（Nsight Compute、Nsight Systems） |
-| 之后 | 学习并尝试复现视频稀疏注意力方法 | 长期 |
+| 之后 | 学习并尝试复现视频稀疏注意力方法 | 计划中 |
 
 ## 结果
 

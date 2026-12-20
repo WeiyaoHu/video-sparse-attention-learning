@@ -23,7 +23,7 @@ The code here is for learning and practice.
 | Phase 2 | FlashAttention-style fused kernel (forward, five versions) | ✅ Done |
 | Phase 3 | Block-sparse attention | Planned |
 | Phase 4 | Nsight Systems / Compute profiling | Partly done (Nsight Compute, Nsight Systems) |
-| Later | Study and try to reproduce video sparse attention methods | Long-term |
+| Later | Study and try to reproduce video sparse attention methods | Planned |
 
 ## Results
 
